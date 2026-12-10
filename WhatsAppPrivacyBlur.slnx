@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WhatsAppPrivacyBlur.App/WhatsAppPrivacyBlur.App.csproj" />
+    <Project Path="src/WhatsAppPrivacyBlur.Core/WhatsAppPrivacyBlur.Core.csproj" />
+    <Project Path="src/WhatsAppPrivacyBlur.Diagnostics/WhatsAppPrivacyBlur.Diagnostics.csproj" />
+    <Project Path="src/WhatsAppPrivacyBlur.Tests/WhatsAppPrivacyBlur.Tests.csproj" />
+  </Folder>
+</Solution>

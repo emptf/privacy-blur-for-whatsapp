@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "validatedWith": {
+    "whatsAppDesktop": "2.2647.101.0",
+    "webView2Runtime": "158.0.4370.61",
+    "date": "2026-12-10",
+    "notes": "Seletores descobertos por levantamento estrutural (data-testid/role/id), sem leitura de conteúdo."
+  },
+  "categories": {
+    "messages": [
+      { "scope": "#main [data-testid=\"msg-container\"]", "target": "", "note": "Balão inteiro (texto, citação, prévia de link, mídia). Hover revela só o balão sob o cursor." }
+    ],
+    "chatPreviews": [
+      { "scope": "#pane-side [role=\"row\"]", "target": "[data-testid=\"last-msg-status\"]", "note": "Prévia da última mensagem; revelada pela linha sob o cursor." }
+    ],
+    "contactNames": [
+      { "scope": "#pane-side [role=\"row\"]", "target": "[data-testid=\"cell-frame-title\"]", "note": "Nome na lista de conversas." },
+      { "scope": "#main [data-testid=\"conversation-info-header\"]", "target": "[data-testid=\"conversation-info-header-chat-title\"]", "note": "Nome no cabeçalho." },
+      { "scope": "#main [data-testid=\"conversation-info-header\"]", "target": "[data-testid=\"chat-subtitle\"]", "note": "Subtítulo do cabeçalho (participantes/status)." },
+      { "scope": "#main [data-testid=\"msg-container\"]", "target": "[data-testid=\"author\"]", "note": "Autor dentro do balão (grupos)." }
+    ],
+    "images": [
+      { "scope": "#main [data-testid=\"msg-container\"]", "target": "img:not(.selectable-text):not([data-testid=\"author\"] img)", "note": "Imagens de mídia/prévia de link; exclui emojis inline (img.selectable-text)." }
+    ],
+    "avatars": [
+      { "scope": "#pane-side [role=\"row\"]", "target": "[data-testid=\"cell-frame-container\"] > div:first-child", "note": "Coluna do avatar na lista." },
+      { "scope": "#main [data-testid=\"conversation-info-header\"]", "target": "[data-testid=\"conversation-header-avatar\"]", "note": "Avatar no cabeçalho." },
+      { "scope": "#main [data-testid=\"group-chat-profile-picture\"]", "target": "", "note": "Foto do remetente em grupos (coluna lateral)." },
+      { "scope": "[data-testid=\"navbar-item-profile-photo\"]", "target": "", "note": "Sua própria foto na barra lateral." }
+    ]
+  }
+}
