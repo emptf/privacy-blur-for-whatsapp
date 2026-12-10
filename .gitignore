@@ -488,3 +488,6 @@ $RECYCLE.BIN/
 
 # Pacotes gerados
 dist/
+
+# Capturas para a loja (podem conter conteúdo pessoal desfocado)
+store/screenshots/

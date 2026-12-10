@@ -33,6 +33,7 @@ try
         "css-probe" => await CssProbe(),
         "dom-survey" => await DomSurvey(),
         "blur-test" => await BlurTest(),
+        "store-screenshot" => await StoreScreenshot(),
         "page-check" => await PageCheck(reload: false),
         "page-reload" => await PageCheck(reload: true),
         _ => Usage(),
@@ -374,6 +375,41 @@ async Task<int> BlurTest()
 
     Console.WriteLine(ok ? "Resultado: OK" : "Resultado: FALHA");
     return ok ? 0 : 1;
+}
+
+// Captura 1280x800 para a loja com desfoque forte + bloqueio total aplicados SÓ durante a captura,
+// num <style> separado (não interfere no app de bandeja). Revise a imagem antes de publicar.
+async Task<int> StoreScreenshot()
+{
+    var output = Option("--out") ?? Path.Combine("store", "screenshots", $"shot-{DateTime.Now:yyyyMMdd-HHmmss}.png");
+    var px = int.TryParse(Option("--px"), out var v) ? Math.Clamp(v, 8, 30) : 14;
+    await using var client = await ConnectToWhatsAppAsync();
+    if (client is null) return 2;
+
+    const string shotId = "wpb-store-shot";
+    var css = BlurCssBuilder.Build(SelectorMap.LoadDefault(), new BlurOptions { LockAll = true, BlurPx = px });
+    var install = $"(() => {{ let el = document.getElementById({Js(shotId)}); if (!el) {{ el = document.createElement('style'); el.id = {Js(shotId)}; (document.head || document.documentElement).appendChild(el); }} el.textContent = {Js(css)}; return true; }})()";
+    var remove = $"(() => {{ document.getElementById({Js(shotId)})?.remove(); return true; }})()";
+    try
+    {
+        await client.EvaluateAsync(install);
+        await client.SendAsync("Input.dispatchMouseEvent", new System.Text.Json.Nodes.JsonObject { ["type"] = "mouseMoved", ["x"] = 1, ["y"] = 1 });
+        await client.SendAsync("Emulation.setDeviceMetricsOverride", new System.Text.Json.Nodes.JsonObject
+        {
+            ["width"] = 1280, ["height"] = 800, ["deviceScaleFactor"] = 1, ["mobile"] = false,
+        });
+        await Task.Delay(1200);
+        var shot = await client.SendAsync("Page.captureScreenshot", new System.Text.Json.Nodes.JsonObject { ["format"] = "png" }, TimeSpan.FromSeconds(20));
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output))!);
+        await File.WriteAllBytesAsync(output, Convert.FromBase64String(shot.GetProperty("data").GetString()!));
+        Console.WriteLine($"Captura salva: {Path.GetFullPath(output)} (blur {px}px, bloqueio total)");
+    }
+    finally
+    {
+        await client.SendAsync("Emulation.clearDeviceMetricsOverride");
+        await client.EvaluateAsync(remove);
+    }
+    return 0;
 }
 
 // Verifica (sem alterar) se o estilo do app está na página; opcionalmente recarrega a página antes.
