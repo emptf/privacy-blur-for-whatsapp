@@ -21,7 +21,8 @@ public class BlurCssTests
         Assert.Contains("filter:blur(5px) !important", css);
         Assert.Contains("filter:none !important", css);
         Assert.Contains("#main [data-testid=\"msg-container\"]:hover", css);
-        Assert.Contains("#pane-side [role=\"row\"]:hover [data-testid=\"last-msg-status\"]", css);
+        Assert.Contains(":is([data-testid=\"cell-frame-container\"],[data-testid=\"message-yourself-row\"]):hover [data-testid=\"last-msg-status\"]", css);
+        Assert.Contains(":is([data-testid=\"cell-frame-container\"],[data-testid=\"message-yourself-row\"]):hover > div:first-child", css);
         Assert.Contains("prefers-reduced-motion", css);
     }
 

@@ -267,9 +267,9 @@ async Task<int> BlurTest()
     async Task<string?> FilterOf(string selector, int index) =>
         (await client.EvaluateAsync($"(() => {{ const e = document.querySelectorAll({Js(selector)})[{index}]; return e ? getComputedStyle(e).filter : null; }})()")).GetString();
 
-    // Índices de elementos inteiramente visíveis na janela (para hover confiável).
+    // Índices de elementos inteiramente visíveis e no topo (não cobertos por outro painel) — para hover confiável.
     async Task<int[]> Visible(string selector) =>
-        (await client.EvaluateAsync($"[...document.querySelectorAll({Js(selector)})].map((e, i) => {{ const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth ? i : -1; }}).filter(i => i >= 0)"))
+        (await client.EvaluateAsync($"[...document.querySelectorAll({Js(selector)})].map((e, i) => {{ const r = e.getBoundingClientRect(); if (!(r.width > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth)) return -1; const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return hit && e.contains(hit) ? i : -1; }}).filter(i => i >= 0)"))
         .EnumerateArray().Select(x => x.GetInt32()).ToArray();
 
     async Task HoverOver(string selector, int index)
@@ -319,9 +319,10 @@ async Task<int> BlurTest()
         await injector.ApplyAsync(BlurCssBuilder.Build(map, new BlurOptions()));
         Console.WriteLine("3) Hover localizado (movimento do ponteiro via CDP, sem clique)...");
         const string msg = "#main [data-testid=\"msg-container\"]";
-        const string row = "#pane-side [role=\"row\"]";
-        const string title = "#pane-side [role=\"row\"] [data-testid=\"cell-frame-title\"]";
-        const string preview = "#pane-side [role=\"row\"] [data-testid=\"last-msg-status\"]";
+        // Linhas de conversa em qualquer lista (principal ou Arquivadas); cada uma tem exatamente 1 nome e 1 prévia.
+        const string row = ":is([data-testid=\"cell-frame-container\"],[data-testid=\"message-yourself-row\"])";
+        const string title = row + " [data-testid=\"cell-frame-title\"]";
+        const string preview = row + " [data-testid=\"last-msg-status\"]";
 
         var vm = await Visible(msg);
         if (vm.Length >= 2)
