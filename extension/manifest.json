@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Privacy Blur for WhatsApp Web",
+  "short_name": "Privacy Blur",
+  "version": "0.1.0",
+  "description": "Desfoque seletivo com revelação por hover para o WhatsApp Web e o PWA. Sem coleta de dados.",
+  "minimum_chrome_version": "120",
+  "permissions": ["storage"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://web.whatsapp.com/*"],
+      "js": ["selectors.js", "blur.js", "content.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_title": "Privacy Blur",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" }
+  },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "commands": {
+    "toggle-lock": {
+      "suggested_key": { "default": "Alt+Shift+B" },
+      "description": "Alternar bloqueio total (ignorar o mouse)"
+    }
+  }
+}

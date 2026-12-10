@@ -1,7 +1,11 @@
 # WhatsApp Privacy Blur
 
-Utilitário para Windows 11 que aplica **desfoque seletivo** ao **WhatsApp Desktop da Microsoft Store**:
-mensagens, prévias, nomes, imagens e fotos de perfil ficam desfocados e **só o item sob o mouse é revelado**.
+**Desfoque seletivo** para o WhatsApp: mensagens, prévias, nomes, imagens e fotos de perfil ficam desfocados
+e **só o item sob o mouse é revelado**. Duas formas, com os mesmos seletores e o mesmo CSS:
+
+- **App para Windows 11** — para o **WhatsApp Desktop da Microsoft Store** (este documento).
+- **[Extensão para Chrome/Edge](#extensão-para-whatsapp-web-e-pwa-chromeedge)** — para o **WhatsApp Web** e o
+  WhatsApp instalado como app (PWA) pelo navegador. Não precisa de porta de depuração nem de administrador.
 
 É estritamente uma camada visual: não lê, não grava e não altera mensagens, recibos de leitura, presença
 ou qualquer comportamento da conta. Não atua no WhatsApp Web/PWA do navegador.
@@ -81,6 +85,30 @@ Somente em `%LOCALAPPDATA%\WhatsAppPrivacyBlur\`:
 Nenhuma conversa, nome, número, imagem, HTML, cookie ou token é lido para armazenamento ou enviado a qualquer lugar.
 Não há telemetria nem conexões externas.
 
+## Extensão para WhatsApp Web e PWA (Chrome/Edge)
+
+A pasta [`extension/`](extension/) é uma extensão Manifest V3 que aplica o mesmo desfoque em
+`https://web.whatsapp.com` — inclusive no WhatsApp instalado como app pelo Chrome/Edge (PWA).
+
+Instalação (modo desenvolvedor, enquanto não está na Chrome Web Store):
+
+1. Baixe/clone o repositório (ou extraia `privacy-blur-extension-<versão>.zip` da página de Releases).
+2. Abra `chrome://extensions` (ou `edge://extensions`) e ative **Modo do desenvolvedor**.
+3. **Carregar sem compactação** → selecione a pasta `extension`.
+4. Se usar outra extensão de blur para o WhatsApp, desative-a (as duas brigariam pelo mesmo efeito).
+5. Recarregue o WhatsApp Web / abra o app.
+
+Uso: ícone da extensão (no PWA, menu **⋮** → extensões) para ligar/desligar categorias, bloqueio total e
+intensidade. O popup só mostra **Protegido** quando o estilo está aplicado e os elementos estão de fato
+desfocados. Atalho do bloqueio total: **Alt+Shift+B** (altere em `chrome://extensions/shortcuts`).
+
+Privacidade: permissão única `storage` (preferências). Roda só em `web.whatsapp.com`; não lê texto, não faz
+requisições de rede, não observa o conteúdo e não captura teclas. Ao desativar a extensão, o estilo é removido.
+
+Seletores: `extension/selectors.js` é **gerado** de `config/selectors.json`
+(`scripts\sync-extension-selectors.ps1`); um teste falha se estiverem divergentes, e outro garante que a
+extensão gera exatamente o mesmo CSS que o app de Desktop.
+
 ## Desenvolvimento
 
 Estrutura:
@@ -90,7 +118,8 @@ src/WhatsAppPrivacyBlur.App/          Bandeja (WinForms), configurações, opera
 src/WhatsAppPrivacyBlur.Core/         Detecção, Registro+backup, CDP, injeção de CSS, conexão
 src/WhatsAppPrivacyBlur.Diagnostics/  CLI de diagnóstico/validação (desenvolvimento)
 src/WhatsAppPrivacyBlur.Tests/        Testes xUnit
-config/selectors.json                 Mapa de seletores (embutido no Core na compilação)
+config/selectors.json                 Mapa de seletores (fonte única: Core + extensão)
+extension/                            Extensão Chrome/Edge (MV3) para WhatsApp Web/PWA
 tools/dom-survey/survey.js            Levantamento estrutural do DOM (sem conteúdo)
 scripts/                              Instalação/remoção do debug bridge sem a interface
 docs/                                 SECURITY.md, TROUBLESHOOTING.md
@@ -123,7 +152,8 @@ CLI de diagnóstico (`src/WhatsAppPrivacyBlur.Diagnostics`):
    `data-testid`/`role`. O script **nunca** retorna texto, nomes, URLs, `aria-label`, `title`, `data-id` ou `src`.
 3. Atualize `config/selectors.json` (cada regra = `scope` cujo hover revela + `target` desfocado) e o
    bloco `validatedWith`. Seletores com `{ } ; < @ \` ou vírgula de topo são rejeitados.
-4. `dotnet test` + `blur-test`.
+4. `.\scripts\sync-extension-selectors.ps1` para levar os seletores à extensão.
+5. `dotnet test` + `blur-test`.
 
 Não use seletores genéricos (`#main`, `body`, contêiner da conversa): o projeto nunca aplica blur amplo.
 

@@ -36,6 +36,21 @@ try {
 
     Write-Host "Pacote: $zip"
     Write-Host "SHA-256: $hash"
+
+    # Extensão do Chrome/Edge (sem a pasta de testes).
+    $extVersion = (Get-Content -Raw extension\manifest.json | ConvertFrom-Json).version
+    $extName = "privacy-blur-extension-$extVersion"
+    $extStage = Join-Path $root "dist\$extName"
+    if (Test-Path $extStage) { Remove-Item $extStage -Recurse -Force }
+    Copy-Item extension $extStage -Recurse
+    Remove-Item (Join-Path $extStage 'tests') -Recurse -Force
+    $extZip = Join-Path $root "dist\$extName.zip"
+    if (Test-Path $extZip) { Remove-Item $extZip -Force }
+    Compress-Archive -Path (Join-Path $extStage '*') -DestinationPath $extZip
+    $extHash = (Get-FileHash $extZip -Algorithm SHA256).Hash
+    "$extHash  $extName.zip" | Set-Content (Join-Path $root "dist\$extName.zip.sha256") -Encoding ascii
+    Write-Host "Extensão: $extZip"
+    Write-Host "SHA-256: $extHash"
 }
 finally {
     Pop-Location
